@@ -2,9 +2,9 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 // Models
-import { ThemeId, ThemeSelection } from '../models/theme.model';
+import { BuiltInThemeId, ThemeSelection } from '../models/theme.model';
 // Configuration
-import { isThemeId } from '../configuration/themes.configuration';
+import { isBuiltInThemeId } from '../configuration/themes.configuration';
 // Utils
 import { parseLocalDate } from '../utils/date.utils';
 import { detectHemisphere, getThemeForDate, readThemeUrlParams } from '../utils/theme.utils';
@@ -15,7 +15,7 @@ const urlParams = typeof window === 'undefined' ? null : readThemeUrlParams(wind
  * Theme that matches today's date (and the player's hemisphere).
  * `?date=` and `?hemisphere=` URL parameters can override the date and the hemisphere.
  */
-export const computeAutoThemeId = (now: Date = new Date()): ThemeId => {
+export const computeAutoThemeId = (now: Date = new Date()): BuiltInThemeId => {
   const date = parseLocalDate(urlParams?.date) ?? now;
   const hemisphere = urlParams?.hemisphere ?? detectHemisphere();
 
@@ -24,17 +24,20 @@ export const computeAutoThemeId = (now: Date = new Date()): ThemeId => {
 
 const initialSelectionFromUrl = (): ThemeSelection | null => {
   const theme = urlParams?.theme;
-  if (theme === 'auto' || isThemeId(theme)) return theme;
+  if (theme === 'auto' || isBuiltInThemeId(theme)) return theme;
   return null;
 };
 
 export interface ThemeState {
-  /** Theme chosen by the player, or `auto` to follow the calendar. Persisted. */
+  /**
+   * Theme chosen by the player, or `auto` to follow the calendar. Persisted.
+   * Custom themes live in the in-memory database: after a reload, a custom selection falls back to `auto`.
+   */
   selection: ThemeSelection;
   /** `true`/`false` when the player paused/resumed the animations, `null` to follow the OS "reduce motion" setting. Persisted. */
   animationsPaused: boolean | null;
   /** Theme matching the current date. Not persisted: it is recomputed on every visit. */
-  autoThemeId: ThemeId;
+  autoThemeId: BuiltInThemeId;
   setSelection: (selection: ThemeSelection) => void;
   setAnimationsPaused: (paused: boolean) => void;
   refreshAutoTheme: () => void;
@@ -59,7 +62,7 @@ export const useThemeStore = create<ThemeState>()(
       partialize: ({ selection, animationsPaused }) => ({ selection, animationsPaused }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<ThemeState>;
-        const savedSelection = saved.selection === 'auto' || isThemeId(saved.selection) ? saved.selection : current.selection;
+        const savedSelection = saved.selection === 'auto' || isBuiltInThemeId(saved.selection) ? saved.selection : current.selection;
 
         return {
           ...current,

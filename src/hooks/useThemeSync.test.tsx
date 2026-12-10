@@ -2,11 +2,30 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
 import { useThemeStore } from '../store/theme.store';
+import { customizations } from '../database/customizations.repository';
 import { APP_TITLE, useThemeSync } from './useThemeSync';
 
 describe('useThemeSync', () => {
   beforeEach(() => {
     useThemeStore.setState({ selection: 'auto', animationsPaused: null, autoThemeId: 'autumn' });
+    customizations.resetAll();
+  });
+
+  it('should apply the colours customized for the displayed theme, right away', () => {
+    renderHook(() => useThemeSync());
+
+    act(() => {
+      customizations.setColor('autumn', 'primary', '#123456');
+      customizations.setColor('winter', 'primary', '#654321'); // another theme: not displayed
+    });
+
+    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#123456');
+    expect(document.documentElement.style.getPropertyValue('--color-tertiary')).toBe('#F2B134');
+    // No colour blending for a colour edit (only when the theme changes).
+    expect(document.documentElement.classList.contains('theme-changing')).toBe(false);
+
+    act(() => customizations.resetColors('autumn'));
+    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#8C2F14');
   });
 
   afterEach(() => {

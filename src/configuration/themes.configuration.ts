@@ -1,11 +1,11 @@
-import { Theme, ThemeId } from '../models/theme.model';
+import { BuiltInThemeId, Theme } from '../models/theme.model';
 
 /**
  * All the themes of the game.
  * The active one is chosen from the current date (see `utils/theme.utils.ts`) unless the player picks one.
  * Each theme has its own background in `components/backgrounds/<Name>Background`.
  */
-export const themes: Record<ThemeId, Theme> = {
+export const themes: Record<BuiltInThemeId, Theme> = {
   spring: {
     id: 'spring',
     name: 'Spring',
@@ -122,7 +122,7 @@ export const themes: Record<ThemeId, Theme> = {
 };
 
 /** Order in which the themes are listed in the theme selector. */
-export const themeOrder: ThemeId[] = ['spring', 'summer', 'autumn', 'winter', 'christmas', 'halloween', 'easter'];
+export const themeOrder: BuiltInThemeId[] = ['spring', 'summer', 'autumn', 'winter', 'christmas', 'halloween', 'easter'];
 
-export const isThemeId = (value: unknown): value is ThemeId =>
+export const isBuiltInThemeId = (value: unknown): value is BuiltInThemeId =>
   typeof value === 'string' && value in themes;

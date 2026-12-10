@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isThemeId, themeOrder, themes } from './themes.configuration';
+import { isBuiltInThemeId, themeOrder, themes } from './themes.configuration';
 import { levels } from './game.configuration';
 
 const maxPairs = Math.max(...levels.map((level) => level.horizontalCards * level.verticalCards / 2));
@@ -30,8 +30,9 @@ describe('themes configuration', () => {
   });
 
   it('should recognise theme ids', () => {
-    expect(isThemeId('easter')).toBe(true);
-    expect(isThemeId('auto')).toBe(false);
-    expect(isThemeId(undefined)).toBe(false);
+    expect(isBuiltInThemeId('easter')).toBe(true);
+    expect(isBuiltInThemeId('auto')).toBe(false);
+    expect(isBuiltInThemeId('custom-abc')).toBe(false);
+    expect(isBuiltInThemeId(undefined)).toBe(false);
   });
 });

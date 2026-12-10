@@ -12,3 +12,14 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* "Plain" background (configuration): a soft gradient of the theme colours, without any animation. */
+.plain-background {
+  position: absolute;
+  inset: 0;
+  /* First declaration: fallback for browsers without color-mix(). */
+  background: linear-gradient(160deg, var(--color-quinary), var(--color-tertiary));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--color-quinary) 55%, white),
+    color-mix(in srgb, var(--color-tertiary) 55%, white));
+}

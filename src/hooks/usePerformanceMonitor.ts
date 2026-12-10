@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-import { ThemeId } from '../models/theme.model';
+import { BuiltInThemeId } from '../models/theme.model';
 import { usePerformanceStore } from '../store/performance.store';
 import { measureFrameRate } from '../utils/device.utils';
-import { useActiveTheme } from './useActiveTheme';
+import { useThemeBackground } from './useThemeBackground';
 import { useAnimationsPaused } from './useAnimationsPaused';
 import { useLowEndDevice } from './useLowEndDevice';
 
@@ -15,7 +15,7 @@ export const FRAME_RATE_MEASURE_DURATION = 3000;
 /**
  * Watches how the device copes with the animated backgrounds.
  *
- * While a scene is animated, the frame rate is measured once per theme and per visit (scenes do not
+ * While a scene is animated, the frame rate is measured once per scene and per visit (scenes do not
  * all cost the same). If it is too low, the device is flagged as low-end: the background then stays
  * displayed but becomes static, and the following visits start static right away.
  * It also exposes the result as `<html data-performance="low|normal">` for stylesheets.
@@ -23,22 +23,23 @@ export const FRAME_RATE_MEASURE_DURATION = 3000;
  * Use it once, at the root of the application.
  */
 export const usePerformanceMonitor = () => {
-  const theme = useActiveTheme();
+  const background = useThemeBackground();
+  // Only the animated scenes are measured (colours, images and the plain gradient have no animation of ours).
+  const scene = background.kind === 'scene' ? background.scene : null;
   const paused = useAnimationsPaused();
   const { isLowEnd } = useLowEndDevice();
   const detectionDisabled = usePerformanceStore((state) => state.detectionDisabled);
   const reportFrameRate = usePerformanceStore((state) => state.reportFrameRate);
-  const measuredThemes = useRef(new Set<ThemeId>());
+  const measuredScenes = useRef(new Set<BuiltInThemeId>());
 
   useEffect(() => {
     document.documentElement.dataset.performance = isLowEnd ? 'low' : 'normal';
   }, [isLowEnd]);
 
   useEffect(() => {
-    // Nothing to measure when the scene is static, or when the answer is already known.
-    if (paused || isLowEnd || detectionDisabled || measuredThemes.current.has(theme.id)) return;
+    // Nothing to measure without a scene, when the scene is static, or when the answer is already known.
+    if (scene === null || paused || isLowEnd || detectionDisabled || measuredScenes.current.has(scene)) return;
 
-    const themeId = theme.id;
     let controller: AbortController | null = null;
     let warmUpTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -58,7 +59,7 @@ export const usePerformanceMonitor = () => {
       warmUpTimer = setTimeout(() => {
         measureFrameRate(FRAME_RATE_MEASURE_DURATION, current.signal).then((framesPerSecond) => {
           if (framesPerSecond === null || current.signal.aborted) return;
-          measuredThemes.current.add(themeId);
+          measuredScenes.current.add(scene);
           reportFrameRate(framesPerSecond);
         });
       }, FRAME_RATE_WARM_UP);
@@ -73,5 +74,5 @@ export const usePerformanceMonitor = () => {
       stop();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [theme.id, paused, isLowEnd, detectionDisabled, reportFrameRate]);
+  }, [scene, paused, isLowEnd, detectionDisabled, reportFrameRate]);
 };

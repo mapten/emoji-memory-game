@@ -11,12 +11,14 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "vitest"
+    "test": "vitest",
+    "emojis": "node scripts/generate-emoji-data.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
+    "tinybase": "^10.0.1",
     "ts-node": "^10.9.2",
     "zustand": "^5.1.0"
   },
@@ -35,6 +37,7 @@
     "@typescript-eslint/eslint-plugin": "^8.72.2",
     "@typescript-eslint/parser": "^8.72.2",
     "@vitejs/plugin-react": "^6.3.0",
+    "emojibase-data": "^17.0.0",
     "eslint": "^8.53.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",

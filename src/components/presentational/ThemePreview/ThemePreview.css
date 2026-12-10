@@ -1,0 +1,7 @@
+/* The "plain" background (see ThemedBackground.css), with the colours of the previewed theme. */
+.plain-background-preview {
+  background: linear-gradient(160deg, var(--color-quinary), var(--color-tertiary));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--color-quinary) 55%, white),
+    color-mix(in srgb, var(--color-tertiary) 55%, white));
+}

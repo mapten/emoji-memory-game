@@ -4,12 +4,35 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { useThemeStore } from '../../../store/theme.store';
 import { usePerformanceStore } from '../../../store/performance.store';
+import { customizations } from '../../../database/customizations.repository';
 import { ThemeControls } from './ThemeControls';
 
 describe('ThemeControls', () => {
   beforeEach(() => {
     useThemeStore.setState({ selection: 'auto', animationsPaused: null, autoThemeId: 'autumn' });
     usePerformanceStore.setState({ hardwareReasons: [], lowFrameRateDetectedAt: null, detectionDisabled: false });
+    customizations.resetAll();
+  });
+
+  it('should list the themes of the player in their own group, and let the player pick one', () => {
+    const created = customizations.createTheme({ name: 'Unicorn', icon: '🦄', from: 'spring' });
+    render(<ThemeControls />);
+    fireEvent.click(screen.getByRole('button', { name: /Change theme/ }));
+
+    const group = screen.getByRole('group', { name: 'Your themes' });
+    expect(group).toHaveTextContent('🦄Unicorn');
+
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Unicorn/ }));
+
+    expect(useThemeStore.getState().selection).toBe(created.ok && created.id);
+    expect(screen.getByRole('button', { name: 'Change theme (current: Unicorn)' })).toBeInTheDocument();
+  });
+
+  it('should not show an empty "Your themes" group', () => {
+    render(<ThemeControls />);
+    fireEvent.click(screen.getByRole('button', { name: /Change theme/ }));
+
+    expect(screen.queryByRole('group', { name: 'Your themes' })).not.toBeInTheDocument();
   });
 
   it('should show the active theme and keep the menu closed', () => {

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { ThemeId } from '../../models/theme.model';
+import { BuiltInThemeId } from '../../models/theme.model';
 import { backgrounds } from '../../components/backgrounds';
 
-type Props = { theme: ThemeId; paused: boolean };
+type Props = { theme: BuiltInThemeId; paused: boolean };
 
 /** Displays one background scene on its own, full screen. */
 const BackgroundPreview = ({ theme, paused }: Props) => {

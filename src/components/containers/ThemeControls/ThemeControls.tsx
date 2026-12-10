@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Configuration
-import { themeOrder, themes } from '../../../configuration/themes.configuration';
+import { themes } from '../../../configuration/themes.configuration';
 // Models
 import { ThemeSelection } from '../../../models/theme.model';
 // Store
 import { useThemeStore } from '../../../store/theme.store';
 // Hooks
 import { useActiveTheme } from '../../../hooks/useActiveTheme';
+import { useThemes } from '../../../hooks/useThemes';
 import { AnimationPauseReason, useAnimationPauseReason } from '../../../hooks/useAnimationsPaused';
 
 const PAUSE_REASON_HINTS: Record<AnimationPauseReason, string> = {
@@ -49,6 +50,7 @@ const ThemeOption = ({ selected, icon, label, hint, onSelect }: OptionProps) => 
  */
 export const ThemeControls = () => {
   const theme = useActiveTheme();
+  const allThemes = useThemes();
   const pauseReason = useAnimationPauseReason();
   const paused = pauseReason !== null;
   const selection = useThemeStore((state) => state.selection);
@@ -78,20 +80,24 @@ export const ThemeControls = () => {
 
   const select = (value: ThemeSelection) => setSelection(value);
 
-  const renderGroup = (title: string, kind: 'season' | 'holiday') => (
-    <div role="group" aria-label={title}>
-      <div className="px-3 pt-2 pb-1 text-xs uppercase tracking-wider text-primary/60">{title}</div>
-      {themeOrder.filter((id) => themes[id].kind === kind).map((id) => (
-        <ThemeOption
-          key={id}
-          selected={selection === id}
-          icon={themes[id].icon}
-          label={themes[id].name}
-          onSelect={() => select(id)}
-        />
-      ))}
-    </div>
-  );
+  const renderGroup = (title: string, kind: 'season' | 'holiday' | 'custom') => {
+    const group = allThemes.filter((t) => t.kind === kind);
+    if (group.length === 0) return null;
+    return (
+      <div role="group" aria-label={title}>
+        <div className="px-3 pt-2 pb-1 text-xs uppercase tracking-wider text-primary/60">{title}</div>
+        {group.map((t) => (
+          <ThemeOption
+            key={t.id}
+            selected={selection === t.id}
+            icon={t.icon}
+            label={t.name}
+            onSelect={() => select(t.id)}
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div ref={containerRef} data-testid="theme-controls" className="fixed bottom-3 right-3 lg:bottom-5 lg:right-5 z-40 flex items-end gap-2">
@@ -110,6 +116,7 @@ export const ThemeControls = () => {
           />
           {renderGroup('Seasons', 'season')}
           {renderGroup('Holidays', 'holiday')}
+          {renderGroup('Your themes', 'custom')}
         </div>
       )}
       <button

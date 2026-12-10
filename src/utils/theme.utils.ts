@@ -1,4 +1,4 @@
-import { Hemisphere, SeasonThemeId, ThemeId } from '../models/theme.model';
+import { BuiltInThemeId, Hemisphere, SeasonThemeId } from '../models/theme.model';
 import { addDays, getEasterSunday, monthDay, startOfDay } from './date.utils';
 
 /**
@@ -106,7 +106,7 @@ export const isEaster = (date: Date): boolean => {
  * The theme that should be displayed on a given date.
  * Holidays take precedence over seasons: Christmas > Halloween > Easter > season.
  */
-export const getThemeForDate = (date: Date, hemisphere: Hemisphere = 'north'): ThemeId => {
+export const getThemeForDate = (date: Date, hemisphere: Hemisphere = 'north'): BuiltInThemeId => {
   if (isChristmas(date)) return 'christmas';
   if (isHalloween(date)) return 'halloween';
   if (isEaster(date)) return 'easter';

@@ -1,0 +1,68 @@
+/*
+ * Board: the cards shrink to fit the space left by the game panel, so any board size fits the screen
+ * (up to 12 × 12 with the configuration). They never grow beyond their usual size on each screen width.
+ * The board is a size container: `cqw` / `cqh` are its width / height.
+ *
+ * The gap between cards shrinks with them (at most --board-gap-ratio of a card), as do their borders and corners:
+ * at the usual sizes, everything stays as designed.
+ */
+.board {
+  container-type: size;
+}
+
+.board-grid {
+  --card-max: 3.5rem;   /* usual card size on small screens */
+  --board-gap: 0.5rem;  /* usual gap */
+  --card-border: 3px;   /* usual border of the card back */
+  --board-gap-ratio: 0.19;
+
+  /*
+   * Biggest card that fits N cards and N-1 gaps in a side, the gap being min(--board-gap, ratio × card):
+   * the usual gap when there is room, or a gap proportional to the card (the larger of both answers is the right one).
+   */
+  --fit-width: max(
+    (100cqw - (var(--board-columns) - 1) * var(--board-gap)) / var(--board-columns),
+    100cqw / (var(--board-columns) + (var(--board-columns) - 1) * var(--board-gap-ratio))
+  );
+  --fit-height: max(
+    (100cqh - (var(--board-rows) - 1) * var(--board-gap)) / var(--board-rows),
+    100cqh / (var(--board-rows) + (var(--board-rows) - 1) * var(--board-gap-ratio))
+  );
+  --card-size: min(var(--card-max), var(--fit-width), var(--fit-height));
+
+  gap: min(var(--board-gap), var(--card-size) * var(--board-gap-ratio));
+  grid-template-columns: repeat(var(--board-columns), var(--card-size));
+  grid-template-rows: repeat(var(--board-rows), var(--card-size));
+}
+
+/* Same steps as Tailwind's md / lg / xl breakpoints (and as the sizes of the Card component). */
+@media (min-width: 48rem) {
+  .board-grid { --card-max: 5rem; --card-border: 4px; }
+}
+@media (min-width: 64rem) {
+  .board-grid { --card-max: 6rem; --board-gap: 0.75rem; --card-border: 5px; }
+}
+@media (min-width: 80rem) {
+  .board-grid { --card-max: 8rem; --board-gap: 1.5rem; }
+}
+
+/* The card and its content follow the computed size (instead of the fixed sizes of the Card component). */
+.board-grid .card {
+  width: var(--card-size);
+  height: var(--card-size);
+}
+.board-grid .card .front {
+  font-size: calc(var(--card-size) * 0.58);
+}
+.board-grid .card-back-emblem > span {
+  font-size: calc(var(--card-size) * 0.37);
+}
+/* Borders and corners: the usual ones, thinner / tighter on small cards. */
+.board-grid .card .back {
+  border-width: max(1px, min(var(--card-border), var(--card-size) * 0.055));
+}
+.board-grid .card,
+.board-grid .card .back,
+.board-grid .card .front {
+  border-radius: min(0.75rem, var(--card-size) * 0.15);
+}
